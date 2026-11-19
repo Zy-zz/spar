@@ -1,0 +1,45 @@
+name: TimeLedger
+options:
+  deploymentTarget:
+    iOS: "17.0"
+packages:
+  MapLibre:
+    url: https://github.com/maplibre/maplibre-gl-native-distribution
+    exactVersion: 6.31.0
+targets:
+  TimeLedger:
+    type: application
+    platform: iOS
+    sources:
+      - path: TimeLedger
+        excludes: [Info.plist]
+      - path: Sources/LedgerCore
+    dependencies:
+      - package: MapLibre
+        product: MapLibre
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.timeledger.ios
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1,2"
+    info:
+      path: TimeLedger/Info.plist
+      properties:
+        CFBundleDisplayName: 时间账本
+        UILaunchScreen: {}
+        NSCameraUsageDescription: 用于扫码连接另一台设备。
+        NSLocationWhenInUseUsageDescription: 在你点定位时，将地图移到当前位置。
+        NSLocalNetworkUsageDescription: 连接你配置的局域网账本中继。
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+schemes:
+  TimeLedger:
+    build:
+      targets:
+        TimeLedger: all
+    run:
+      config: Debug
+    archive:
+      config: Release
