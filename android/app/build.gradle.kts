@@ -6,10 +6,10 @@ plugins {
 }
 
 android {
-    namespace = "app.timeledger"
+    namespace = "app.spar"
     compileSdk = 35
     defaultConfig {
-        applicationId = "app.timeledger"
+        applicationId = "app.spar"
         minSdk = 28
         targetSdk = 35
         versionCode = 1

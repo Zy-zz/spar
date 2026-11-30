@@ -7,51 +7,59 @@ struct TimeRail: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var travel: CGFloat = 0
     @State private var settleID = UUID()
-    private let step: CGFloat = 44
+    private let step: CGFloat = 38
     private var displacement: Int { Int((travel / step).rounded()) }
     private var remainder: CGFloat { travel - CGFloat(displacement) * step }
     private var activeDay: String { LedgerDay.shift(day, by: displacement) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .top, spacing: 2) {
-                Menu {
-                    Button("上周") { jump(LedgerDay.preceding(day, month: false, available: Array(marked))) }
-                    Button("上月") { jump(LedgerDay.preceding(day, month: true, available: Array(marked))) }
-                } label: {
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(spacing: 4) {
-                            Text(LedgerDay.title(activeDay)).font(.system(size: 16, weight: .semibold)).lineLimit(1)
-                            Image(systemName: "chevron.down").font(.system(size: 9)).foregroundStyle(LedgerInk.muted)
-                        }
-                        Text("\(activeDay.prefix(4)) · 星期\(LedgerDay.weekday(activeDay))")
-                            .font(.system(size: 11)).foregroundStyle(LedgerInk.muted).lineLimit(1)
-                    }.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text("\(activeDay.prefix(4)) · 周\(LedgerDay.weekday(activeDay))")
+                    .font(.system(size: 11, weight: .medium)).monospacedDigit().foregroundStyle(LedgerInk.faint)
+                Spacer(minLength: 4)
+                Button("今天") { jump(LedgerDay.today) }
+                    .font(.system(size: 11, weight: .semibold)).foregroundStyle(LedgerInk.accent)
+                    .buttonStyle(.plain)
+            }
+            Menu {
+                Button("上周") { jump(LedgerDay.preceding(day, month: false, available: Array(marked))) }
+                Button("上月") { jump(LedgerDay.preceding(day, month: true, available: Array(marked))) }
+            } label: {
+                HStack(spacing: 4) {
+                    Text(LedgerDay.title(activeDay)).font(.system(size: 18, weight: .semibold, design: .serif)).lineLimit(1)
+                    Image(systemName: "chevron.down").font(.system(size: 9)).foregroundStyle(LedgerInk.muted)
                 }
-                .foregroundStyle(LedgerInk.ink)
-                .accessibilityLabel("\(LedgerDay.title(activeDay))，快捷跳转")
-                LedgerIcon(symbol: "arrow.up.to.line", label: "回到今天", size: 15, tint: LedgerInk.muted) { jump(LedgerDay.today) }
-            }.frame(width: 142)
+                .frame(maxWidth: .infinity, minHeight: 34, alignment: .leading).contentShape(Rectangle())
+            }
+            .foregroundStyle(LedgerInk.ink)
+            .accessibilityLabel("\(LedgerDay.title(activeDay))，快捷跳转")
+            .padding(.bottom, Space.s)
+
+            Hairline()
+
             ZStack(alignment: .topLeading) {
+                RoundedRectangle(cornerRadius: Radius.chop, style: .continuous)
+                    .fill(LedgerInk.field.opacity(0.75))
+                    .frame(height: step)
+                    .offset(y: step * 3)
                 ForEach(-5...5, id: \.self) { index in
                     let tick = LedgerDay.shift(activeDay, by: -index)
                     let distance = abs(CGFloat(index) + remainder / step)
-                    let length = max(9, 52 - distance * 12)
+                    let length = max(8, 38 - distance * 8)
                     Button {
                         settle(displacement - index)
                     } label: {
                         HStack(spacing: 0) {
-                            ZStack(alignment: .leading) {
-                                Rectangle()
-                                    .fill(index == 0 ? LedgerInk.ink : LedgerInk.muted.opacity(0.63))
-                                    .frame(width: length, height: index == 0 ? 4 : 2)
-                                Rectangle().fill(LedgerInk.muted.opacity(0.38)).frame(width: 8, height: 1).offset(y: 21)
-                            }.frame(width: 64, height: step, alignment: .leading)
+                            Capsule()
+                                .fill(index == 0 ? LedgerInk.accent : LedgerInk.faint.opacity(max(0.22, 0.8 - distance * 0.14)))
+                                .frame(width: length, height: index == 0 ? 2.5 : 1)
+                                .frame(width: 46, height: step, alignment: .leading)
                             Text("\(Int(tick.suffix(2)) ?? 0)")
-                                .font(.system(size: index == 0 ? 17 : 14, weight: index == 0 ? .semibold : .regular))
-                                .monospacedDigit().foregroundStyle(index == 0 ? LedgerInk.ink : LedgerInk.muted)
+                                .font(.system(size: index == 0 ? 19 : 13, weight: index == 0 ? .semibold : .regular, design: .serif))
+                                .monospacedDigit().foregroundStyle(index == 0 ? LedgerInk.accent : LedgerInk.muted)
                             if marked.contains(tick) {
-                                Circle().fill(LedgerInk.accent).frame(width: 3, height: 3).padding(.leading, 6)
+                                Circle().fill(LedgerInk.seal).frame(width: 4, height: 4).padding(.leading, 6)
                             }
                             Spacer(minLength: 0)
                         }.contentShape(Rectangle())
@@ -62,7 +70,7 @@ struct TimeRail: View {
                         .offset(y: CGFloat(index + 3) * step + remainder)
                 }
             }
-            .frame(width: 112, height: step * 7).clipped().contentShape(Rectangle())
+            .frame(height: step * 7).clipped().contentShape(Rectangle())
             .simultaneousGesture(
                 DragGesture(minimumDistance: 8).onChanged { drag in
                     settleID = UUID()
@@ -79,6 +87,11 @@ struct TimeRail: View {
                 @unknown default: break
                 }
             }
+
+            Hairline()
+            Text("上下滑动定位")
+                .font(.system(size: 10)).foregroundStyle(LedgerInk.faint)
+                .padding(.top, 6)
         }
         .sensoryFeedback(.selection, trigger: day)
     }
@@ -118,10 +131,10 @@ struct LedgerWheel: View {
                         } label: {
                             VStack(spacing: 5) {
                                 Rectangle()
-                                    .fill(value == selected ? LedgerInk.accent : LedgerInk.muted.opacity(0.53))
+                                    .fill(value == selected ? LedgerInk.accent : LedgerInk.faint)
                                     .frame(width: value == selected ? 2 : 1, height: value == selected ? 20 : 14)
                                     .frame(height: 20, alignment: .bottom)
-                                Text(label(value)).font(.system(size: 12)).monospacedDigit()
+                                Text(label(value)).font(LedgerType.caption).monospacedDigit()
                             }.foregroundStyle(value == selected ? LedgerInk.accent : LedgerInk.muted)
                                 .frame(width: 44, height: 58).contentShape(Rectangle())
                         }.buttonStyle(.plain).id(value)

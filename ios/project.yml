@@ -1,4 +1,4 @@
-name: TimeLedger
+name: Spar
 options:
   deploymentTarget:
     iOS: "17.0"
@@ -7,11 +7,11 @@ packages:
     url: https://github.com/maplibre/maplibre-gl-native-distribution
     exactVersion: 6.31.0
 targets:
-  TimeLedger:
+  Spar:
     type: application
     platform: iOS
     sources:
-      - path: TimeLedger
+      - path: Spar
         excludes: [Info.plist]
       - path: Sources/LedgerCore
     dependencies:
@@ -19,15 +19,15 @@ targets:
         product: MapLibre
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.timeledger.ios
+        PRODUCT_BUNDLE_IDENTIFIER: app.spar.ios
         MARKETING_VERSION: 0.1.0
         CURRENT_PROJECT_VERSION: 1
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1,2"
     info:
-      path: TimeLedger/Info.plist
+      path: Spar/Info.plist
       properties:
-        CFBundleDisplayName: 时间账本
+        CFBundleDisplayName: Spår
         UILaunchScreen: {}
         NSCameraUsageDescription: 用于扫码连接另一台设备。
         NSLocationWhenInUseUsageDescription: 在你点定位时，将地图移到当前位置。
@@ -35,10 +35,10 @@ targets:
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
 schemes:
-  TimeLedger:
+  Spar:
     build:
       targets:
-        TimeLedger: all
+        Spar: all
     run:
       config: Debug
     archive:

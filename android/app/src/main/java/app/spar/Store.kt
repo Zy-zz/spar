@@ -1,4 +1,4 @@
-package app.timeledger
+package app.spar
 
 import android.app.Application
 import android.os.Build

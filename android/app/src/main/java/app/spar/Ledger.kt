@@ -1,4 +1,4 @@
-package app.timeledger
+package app.spar
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json

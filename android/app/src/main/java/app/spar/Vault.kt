@@ -1,4 +1,4 @@
-package app.timeledger
+package app.spar
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
@@ -15,15 +15,15 @@ import javax.crypto.spec.GCMParameterSpec
 
 internal class LedgerVault(context: Context) {
     private val file = AtomicFile(File(context.noBackupFilesDir, "ledger.vault"))
-    private val label = "time-ledger/1/local".toByteArray()
+    private val label = "spar/1/local".toByteArray()
     private val key: SecretKey
 
     init {
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
-        key = store.getKey("time-ledger-vault", null) as? SecretKey ?: run {
+        key = store.getKey("spar-vault", null) as? SecretKey ?: run {
             check(!file.baseFile.exists() && !File(file.baseFile.path + ".bak").exists()) { "无法读取设备上的加密账本" }
             val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, "AndroidKeyStore")
-            generator.init(KeyGenParameterSpec.Builder("time-ledger-vault", KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+            generator.init(KeyGenParameterSpec.Builder("spar-vault", KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM).setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
                 .setKeySize(256).build())
             generator.generateKey()

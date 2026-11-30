@@ -1,4 +1,4 @@
-package app.timeledger
+package app.spar
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
@@ -77,14 +77,14 @@ data class LedgerInvite(
     val secret: String,
     val expires: Long,
 ) {
-    fun text(): String = "TL1." + LedgerCrypto.encode(ledgerJson.encodeToString(this).toByteArray())
+    fun text(): String = "SP1." + LedgerCrypto.encode(ledgerJson.encodeToString(this).toByteArray())
     fun proof(): String = LedgerCrypto.encode(MessageDigest.getInstance("SHA-256")
-        .digest("time-ledger/1/invite|".toByteArray() + LedgerCrypto.decode(secret, 32)))
+        .digest("spar/1/invite|".toByteArray() + LedgerCrypto.decode(secret, 32)))
 
     companion object {
         fun parse(text: String): LedgerInvite {
             val value = text.trim()
-            require(value.startsWith("TL1.") && value.length <= 4096) { "邀请无法验证，或已过期" }
+            require(value.startsWith("SP1.") && value.length <= 4096) { "邀请无法验证，或已过期" }
             val invite = runCatching { ledgerJson.decodeFromString<LedgerInvite>(LedgerCrypto.decode(value.drop(4)).decodeToString()) }
                 .getOrElse { throw IllegalArgumentException("邀请无法验证，或已过期") }
             return invite.also {
@@ -124,10 +124,10 @@ data class LedgerPairing(val invite: LedgerInvite, val token: String, val privat
         val peer = decodePublic(if (device == status.owner) guestPublic else status.ownerPublic)
         val own = KeyFactory.getInstance("EC").generatePrivate(PKCS8EncodedKeySpec(LedgerCrypto.decode(privateKey)))
         val shared = KeyAgreement.getInstance("ECDH").run { init(own); doPhase(peer, true); generateSecret() }
-        val context = listOf("time-ledger/1/pair", invite.book, invite.invite, status.owner, guest, status.ownerPublic, guestPublic).joinToString("|")
+        val context = listOf("spar/1/pair", invite.book, invite.invite, status.owner, guest, status.ownerPublic, guestPublic).joinToString("|")
         val prk = LedgerCrypto.hmac(LedgerCrypto.decode(invite.secret, 32), shared)
         val key = LedgerCrypto.hmac(prk, context.toByteArray() + byteArrayOf(1))
-        val raw = LedgerCrypto.hmac(key, "time-ledger/1/verify".toByteArray()).take(4)
+        val raw = LedgerCrypto.hmac(key, "spar/1/verify".toByteArray()).take(4)
             .fold(0L) { result, byte -> (result shl 8) or (byte.toLong() and 255) }
         return PairKeys(key, context, String.format(Locale.ROOT, "%06d", raw % 1_000_000))
     }
@@ -183,7 +183,7 @@ internal data class LedgerEvent(val seq: Long, val operation: String, val id: St
 }
 
 internal fun eventContext(book: String, operation: String, id: String, device: String, base: Int) =
-    listOf("time-ledger/1/item", book, operation, id, device, base.toString()).joinToString("|")
+    listOf("spar/1/item", book, operation, id, device, base.toString()).joinToString("|")
 
 @Serializable
 internal data class LedgerPull(val changes: List<LedgerEvent>, val latest: Long, val peerAck: Long? = null)

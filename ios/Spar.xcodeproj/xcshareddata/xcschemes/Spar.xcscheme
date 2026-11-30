@@ -17,9 +17,9 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "A705D14004FF143DC4511304"
-               BuildableName = "TimeLedger.app"
-               BlueprintName = "TimeLedger"
-               ReferencedContainer = "container:TimeLedger.xcodeproj">
+               BuildableName = "Spar.app"
+               BlueprintName = "Spar"
+               ReferencedContainer = "container:Spar.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -34,9 +34,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A705D14004FF143DC4511304"
-            BuildableName = "TimeLedger.app"
-            BlueprintName = "TimeLedger"
-            ReferencedContainer = "container:TimeLedger.xcodeproj">
+            BuildableName = "Spar.app"
+            BlueprintName = "Spar"
+            ReferencedContainer = "container:Spar.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -57,9 +57,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A705D14004FF143DC4511304"
-            BuildableName = "TimeLedger.app"
-            BlueprintName = "TimeLedger"
-            ReferencedContainer = "container:TimeLedger.xcodeproj">
+            BuildableName = "Spar.app"
+            BlueprintName = "Spar"
+            ReferencedContainer = "container:Spar.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
       <CommandLineArguments>
@@ -76,9 +76,9 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A705D14004FF143DC4511304"
-            BuildableName = "TimeLedger.app"
-            BlueprintName = "TimeLedger"
-            ReferencedContainer = "container:TimeLedger.xcodeproj">
+            BuildableName = "Spar.app"
+            BlueprintName = "Spar"
+            ReferencedContainer = "container:Spar.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

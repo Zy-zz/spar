@@ -60,11 +60,11 @@ public struct LedgerInvite: Codable, Equatable, Sendable {
     public var expires: Int64
 
     public func text() throws -> String {
-        try "TL1." + LedgerCrypto.encode(JSONEncoder().encode(self))
+        try "SP1." + LedgerCrypto.encode(JSONEncoder().encode(self))
     }
     public static func parse(_ text: String) throws -> Self {
         let value = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard value.hasPrefix("TL1."), value.utf8.count <= 4096 else { throw LedgerError.invalidInvite }
+        guard value.hasPrefix("SP1."), value.utf8.count <= 4096 else { throw LedgerError.invalidInvite }
         guard let descriptor = try? JSONDecoder().decode(Self.self, from: LedgerCrypto.decode(String(value.dropFirst(4)))) else {
             throw LedgerError.invalidInvite
         }
@@ -76,7 +76,7 @@ public struct LedgerInvite: Codable, Equatable, Sendable {
         return descriptor
     }
     public func proof() throws -> String {
-        try LedgerCrypto.encode(Data(SHA256.hash(data: Data("time-ledger/1/invite|".utf8)
+        try LedgerCrypto.encode(Data(SHA256.hash(data: Data("spar/1/invite|".utf8)
             + LedgerCrypto.decode(secret, size: 32))))
     }
 }
@@ -111,13 +111,13 @@ public struct LedgerPairing: Codable, Equatable, Sendable {
         let peerPublicKey = try P256.KeyAgreement.PublicKey(x963Representation:
             LedgerCrypto.decode(device == status.owner ? guestPublic : status.ownerPublic, size: 65))
         let shared = try privateKey.sharedSecretFromKeyAgreement(with: peerPublicKey)
-        let context = ["time-ledger/1/pair", invite.book, invite.invite, status.owner, guest, status.ownerPublic, guestPublic]
+        let context = ["spar/1/pair", invite.book, invite.invite, status.owner, guest, status.ownerPublic, guestPublic]
             .joined(separator: "|")
         let material = try shared.hkdfDerivedSymmetricKey(
             using: SHA256.self, salt: LedgerCrypto.decode(invite.secret, size: 32),
             sharedInfo: Data(context.utf8), outputByteCount: 32
         )
-        let verification = HMAC<SHA256>.authenticationCode(for: Data("time-ledger/1/verify".utf8), using: material)
+        let verification = HMAC<SHA256>.authenticationCode(for: Data("spar/1/verify".utf8), using: material)
         let code = verification.prefix(4).reduce(0) { ($0 << 8) | UInt32($1) } % 1_000_000
         return PairKeys(key: material.withUnsafeBytes { Data($0) }, context: context, code: String(format: "%06d", code))
     }
@@ -152,7 +152,7 @@ public struct LedgerEvent: Codable, Sendable {
     public let sealed: String
 
     public static func context(book: String, operation: String, id: String, device: String, base: Int) -> String {
-        ["time-ledger/1/item", book, operation, id, device, String(base)].joined(separator: "|")
+        ["spar/1/item", book, operation, id, device, String(base)].joined(separator: "|")
     }
     public func version(_ session: LedgerSession) throws -> LedgerVersion {
         guard [operation, id, device].allSatisfy(validID), base >= 0, base < Int.max, seq > 0 else { throw LedgerError.invalidPayload }

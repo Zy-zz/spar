@@ -4,12 +4,12 @@ import Security
 public struct LedgerVault {
     private let file: URL
     private let key: Data
-    private let context = "time-ledger/1/local"
+    private let context = "spar/1/local"
 
-    public init(directory: URL? = nil, service: String = "app.timeledger.ios") throws {
+    public init(directory: URL? = nil, service: String = "app.spar.ios") throws {
         var directory = try directory ?? FileManager.default.url(
             for: .applicationSupportDirectory, in: .userDomainMask, appropriateFor: nil, create: true
-        ).appendingPathComponent("TimeLedger", isDirectory: true)
+        ).appendingPathComponent("Spar", isDirectory: true)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         var properties = URLResourceValues()
         properties.isExcludedFromBackup = true

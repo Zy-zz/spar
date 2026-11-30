@@ -6,7 +6,9 @@
     <uses-feature android:name="android.hardware.camera" android:required="false" />
     <application
         android:allowBackup="false"
-        android:label="时间账本"
+        android:icon="@mipmap/ic_launcher"
+        android:label="Spår"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:theme="@style/LedgerTheme"
         android:usesCleartextTraffic="false">
         <activity android:name=".MainActivity" android:exported="true" android:windowSoftInputMode="adjustResize">

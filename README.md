@@ -1,14 +1,18 @@
-# 时间账本 · 0.1
+# Spår · 0.1
 
 双端原生实现。运行后从记录列表开始，可离线新增、编辑、删除或撤销。时间尺、地图和品类筛选读同一本账。地图点和地名各自可选，新增采用可上拉展开的半屏。
 
 ## 本地运行
 
 - **Android**　打开 `android/`，使用 JDK 17 和 Android SDK 35 构建。`cd android && ./gradlew :app:assembleDebug` 生成调试包，支持 Android 9 及以上。
-- **iOS**　用完整 Xcode 打开 `ios/TimeLedger.xcodeproj`，运行 `TimeLedger` scheme，最低 iOS 17。装到手机时在 Signing & Capabilities 选择自己的 Team。工程可从 `ios/project.yml` 重新生成。
+- **iOS**　用完整 Xcode 打开 `ios/Spar.xcodeproj`，运行 `Spar` scheme，最低 iOS 17。装到手机时在 Signing & Capabilities 选择自己的 Team。工程可从 `ios/project.yml` 重新生成。
 - **中继**　从项目根目录运行 `python3 relay/relay.py --db .build/ledger.sqlite3`。同一中继供任意两个平台组合使用。
 
 本机联调时 Android 模拟器可执行 `adb reverse tcp:8765 tcp:8765`，随后两端都填 `http://127.0.0.1:8765`。此地址适用于调试包。真机共用一个可达的 HTTPS 地址，反向代理把请求转发到中继的 `127.0.0.1:8765`。已写过记录的一台生成二维码，空白设备扫码或粘贴邀请。两边核对六位数字并确认后开始同步。
+
+## 设计
+
+视觉规范见 [DESIGN.md](DESIGN.md)。双端 token 分别位于 `ios/Spar/Theme.swift` 与 `android/app/src/main/java/app/spar/Theme.kt`，界面代码只引用 token。
 
 ## 数据与交互
 

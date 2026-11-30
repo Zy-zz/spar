@@ -3,6 +3,6 @@
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
-        <item name="android:colorAccent">#214399</item>
+        <item name="android:colorAccent">#1D3A8A</item>
     </style>
 </resources>
