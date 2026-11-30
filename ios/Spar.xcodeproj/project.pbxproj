@@ -20,6 +20,7 @@
 		AFBF2468F1BD951E2364E871 /* Editor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 865EA8648AAB22A089426DB1 /* Editor.swift */; };
 		C438DAC083827DACB2B9FA87 /* Devices.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C071494A2D091B2C461CFAC /* Devices.swift */; };
 		C9B5A3E1E28D0723B8DC1DB2 /* Vault.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1000BDA1402D91B2413EF509 /* Vault.swift */; };
+		D4E5F6A7B8C90718293A4B6D /* Updater.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5F6A7B8C9D00718293A4B6E /* Updater.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -34,6 +35,7 @@
 		9092280AD45DA0C53340F386 /* Spar.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Spar.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D954AFC0F0413A0F79CC458F /* Home.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Home.swift; sourceTree = "<group>"; };
 		E1F2A3B4C5D60718293E4F5A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		E5F6A7B8C9D00718293A4B6E /* Updater.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Updater.swift; sourceTree = "<group>"; };
 		ED03D13E9EE88B273A508CF0 /* Store.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Store.swift; sourceTree = "<group>"; };
 		F9DA4D02AF6B95595D3BFFF4 /* Wire.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wire.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -89,6 +91,7 @@
 				6D1C6AA24E123F31F1B3CBB3 /* Map.swift */,
 				275BFD7B369A40884E70262D /* Ruler.swift */,
 				B1C2D3E4F5061728394A5B6C /* Theme.swift */,
+				E5F6A7B8C9D00718293A4B6E /* Updater.swift */,
 				87B7CC95224558D7783B662E /* SparApp.swift */,
 			);
 			path = Spar;
@@ -173,6 +176,7 @@
 				AF54B87A68DDBA7A22D3FD43 /* Map.swift in Sources */,
 				699F7BF609A1F445E2372D91 /* Ruler.swift in Sources */,
 				A1B2C3D4E5F6071829304A5B /* Theme.swift in Sources */,
+				D4E5F6A7B8C90718293A4B6D /* Updater.swift in Sources */,
 				2B159D82E0353586C39BB80A /* Store.swift in Sources */,
 				8759F457074B978C865CA8F5 /* SparApp.swift in Sources */,
 				C9B5A3E1E28D0723B8DC1DB2 /* Vault.swift in Sources */,

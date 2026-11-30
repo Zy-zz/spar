@@ -8,6 +8,8 @@ import UIKit
 struct LedgerDeviceSheet: View {
     @ObservedObject var store: LedgerStore
     let close: () -> Void
+    @Environment(\.openURL) private var openURL
+    @StateObject private var updater = SparUpdater()
     @State private var endpoint = ""
     @State private var inviteText = ""
     @State private var manual = false
@@ -117,6 +119,7 @@ struct LedgerDeviceSheet: View {
                         }
                         .padding(Space.l).frame(maxWidth: .infinity, alignment: .leading).ledgerCard()
                     }
+                    updateCard
                     if let failure = failure ?? store.syncError { ErrorText(failure) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, Space.l).padding(.bottom, Space.xl)
@@ -149,6 +152,80 @@ struct LedgerDeviceSheet: View {
             failure = nil
             do { try await action() } catch { failure = error.localizedDescription }
         }
+    }
+
+    private var updateCard: some View {
+        VStack(alignment: .leading, spacing: Space.s + 2) {
+            HStack {
+                Text("应用更新").ledgerLabel()
+                Spacer()
+                Text("v\(SparUpdater.currentVersion)").font(LedgerType.mono).foregroundStyle(LedgerInk.faint)
+            }
+            switch updater.state {
+            case .idle:
+                Text("直接从 GitHub Releases 检查最新版本。").font(LedgerType.caption).foregroundStyle(LedgerInk.muted)
+                HStack(spacing: Space.s) {
+                    LedgerPill(title: "检查更新", symbol: "arrow.clockwise", prominent: false) {
+                        Task { await updater.check() }
+                    }
+                    Button("发布页") { openURL(SparUpdater.releasesURL) }
+                        .font(LedgerType.callout).foregroundStyle(LedgerInk.muted)
+                        .frame(minHeight: 44).padding(.horizontal, Space.xs)
+                }
+            case .checking:
+                Text("正在从 GitHub 获取最新版本信息…").font(LedgerType.caption).foregroundStyle(LedgerInk.muted)
+                LedgerPill(title: "检查中…", prominent: false) {}
+                    .disabled(true)
+            case .upToDate(let release):
+                Text("已是最新版本（v\(release.version)）").font(LedgerType.callout).foregroundStyle(LedgerInk.accent)
+                HStack(spacing: Space.s) {
+                    LedgerPill(title: "重新检查", symbol: "arrow.clockwise", prominent: false) {
+                        Task { await updater.check() }
+                    }
+                    Button("发布页") { openURL(release.pageURL) }
+                        .font(LedgerType.callout).foregroundStyle(LedgerInk.muted)
+                        .frame(minHeight: 44).padding(.horizontal, Space.xs)
+                }
+            case .noRelease:
+                Text("GitHub 仓库暂无已发布版本").font(LedgerType.caption).foregroundStyle(LedgerInk.muted)
+                HStack(spacing: Space.s) {
+                    LedgerPill(title: "重新检查", symbol: "arrow.clockwise", prominent: false) {
+                        Task { await updater.check() }
+                    }
+                    Button("发布页") { openURL(SparUpdater.releasesURL) }
+                        .font(LedgerType.callout).foregroundStyle(LedgerInk.muted)
+                        .frame(minHeight: 44).padding(.horizontal, Space.xs)
+                }
+            case .available(let release):
+                let sizeLabel = SparUpdater.formatSize(release.ipaSize)
+                Text(sizeLabel.isEmpty ? "发现新版本 v\(release.version)" : "发现新版本 v\(release.version) · \(sizeLabel)")
+                    .font(LedgerType.callout).foregroundStyle(LedgerInk.accent)
+                if !release.notes.isEmpty {
+                    Text(release.notes).font(LedgerType.caption).foregroundStyle(LedgerInk.muted).lineLimit(4)
+                }
+                HStack(spacing: Space.s) {
+                    LedgerPill(title: "前往 GitHub 下载", symbol: "arrow.up.right") {
+                        openURL(release.pageURL)
+                    }
+                    LedgerPill(title: "重查", prominent: false) {
+                        Task { await updater.check() }
+                    }
+                }
+                Text("iOS 受系统签名限制，下载 .ipa 后通过 AltStore、Sideloadly 或 TestFlight 安装更新。")
+                    .font(LedgerType.caption).foregroundStyle(LedgerInk.faint)
+            case .failed(let message):
+                ErrorText(message)
+                HStack(spacing: Space.s) {
+                    LedgerPill(title: "重试", symbol: "arrow.clockwise", prominent: false) {
+                        Task { await updater.check() }
+                    }
+                    Button("发布页") { openURL(SparUpdater.releasesURL) }
+                        .font(LedgerType.callout).foregroundStyle(LedgerInk.muted)
+                        .frame(minHeight: 44).padding(.horizontal, Space.xs)
+                }
+            }
+        }
+        .padding(Space.l).frame(maxWidth: .infinity, alignment: .leading).ledgerCard()
     }
 }
 

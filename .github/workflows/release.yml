@@ -1,10 +1,18 @@
 name: Release Build
 
 on:
-  workflow_dispatch:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Optional release tag to publish (e.g. v0.1.0)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
 
 jobs:
   ios-release:
@@ -13,6 +21,25 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Resolve version metadata
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then
+            TAG="${INPUT_TAG:-v0.1.0}"
+          fi
+          VERSION="${TAG#v}"
+          VERSION="${VERSION#V}"
+          CORE="${VERSION%%[-+]*}"
+          IFS='.' read -r MAJ MIN PAT _ <<< "$CORE"
+          MAJ=${MAJ:-0}; MIN=${MIN:-0}; PAT=${PAT:-0}
+          BUILD_NUM=$((MAJ * 10000 + MIN * 100 + PAT))
+          if [ "$BUILD_NUM" -lt 1 ]; then BUILD_NUM=1; fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD_NUM" >> "$GITHUB_OUTPUT"
 
       - name: Resolve Swift package dependencies
         run: xcodebuild -resolvePackageDependencies -project ios/Spar.xcodeproj -scheme Spar
@@ -25,6 +52,8 @@ jobs:
             -configuration Release \
             -destination "generic/platform=iOS" \
             -archivePath build/Spar.xcarchive \
+            MARKETING_VERSION="${{ steps.meta.outputs.version }}" \
+            CURRENT_PROJECT_VERSION="${{ steps.meta.outputs.build }}" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
@@ -33,20 +62,39 @@ jobs:
         run: |
           mkdir -p build/ipa/Payload
           cp -R build/Spar.xcarchive/Products/Applications/Spar.app build/ipa/Payload/Spar.app
-          (cd build/ipa && zip -qry ../Spar-0.1.0-ios-release-unsigned.ipa Payload)
+          (cd build/ipa && zip -qry "../Spar-${{ steps.meta.outputs.version }}-ios-release-unsigned.ipa" Payload)
 
       - name: Upload iOS Release IPA
         uses: actions/upload-artifact@v4
         with:
           name: Spar-ios-release-unsigned
-          path: build/Spar-0.1.0-ios-release-unsigned.ipa
+          path: build/Spar-${{ steps.meta.outputs.version }}-ios-release-unsigned.ipa
 
   android-release:
-    name: Android Release (APK & AAB)
+    name: Android Release (Signed APK & AAB)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Resolve version metadata
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then
+            TAG="${INPUT_TAG:-v0.1.0}"
+          fi
+          VERSION="${TAG#v}"
+          VERSION="${VERSION#V}"
+          CORE="${VERSION%%[-+]*}"
+          IFS='.' read -r MAJ MIN PAT _ <<< "$CORE"
+          MAJ=${MAJ:-0}; MIN=${MIN:-0}; PAT=${PAT:-0}
+          BUILD_NUM=$((MAJ * 10000 + MIN * 100 + PAT))
+          if [ "$BUILD_NUM" -lt 1 ]; then BUILD_NUM=1; fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD_NUM" >> "$GITHUB_OUTPUT"
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -54,13 +102,82 @@ jobs:
           distribution: temurin
           java-version: 17
 
+      - name: Prepare signing keystore from GitHub Secrets
+        id: sign
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            printf '%s' "$KEYSTORE_B64" | base64 -d > android/spar-release.jks
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build Android Release APK & AAB
+        env:
+          SPAR_STORE_FILE: ${{ steps.sign.outputs.signed == 'true' && 'spar-release.jks' || '' }}
+          SPAR_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          SPAR_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          SPAR_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          SPAR_VERSION_NAME: ${{ steps.meta.outputs.version }}
+          SPAR_VERSION_CODE: ${{ steps.meta.outputs.build }}
         run: cd android && ./gradlew :app:assembleRelease :app:bundleRelease
+
+      - name: Verify and package Android artifacts
+        run: |
+          mkdir -p android/dist
+          VER="${{ steps.meta.outputs.version }}"
+          APK_DIR="android/app/build/outputs/apk/release"
+          AAB_PATH="android/app/build/outputs/bundle/release/app-release.aab"
+          if [ "${{ steps.sign.outputs.signed }}" = "true" ]; then
+            APK_PATH="$APK_DIR/app-release.apk"
+            test -f "$APK_PATH"
+            APKSIGNER="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)/apksigner"
+            "$APKSIGNER" verify --print-certs "$APK_PATH"
+            cp "$APK_PATH" "android/dist/Spar-${VER}-android-release.apk"
+          else
+            APK_PATH="$APK_DIR/app-release-unsigned.apk"
+            test -f "$APK_PATH"
+            cp "$APK_PATH" "android/dist/Spar-${VER}-android-release-unsigned.apk"
+          fi
+          cp "$AAB_PATH" "android/dist/Spar-${VER}-android-release.aab"
+
+      - name: Clean up signing keystore
+        if: always()
+        run: rm -f android/spar-release.jks
 
       - name: Upload Android Release artifacts
         uses: actions/upload-artifact@v4
         with:
           name: Spar-android-release
-          path: |
-            android/app/build/outputs/apk/release/*.apk
-            android/app/build/outputs/bundle/release/*.aab
+          path: android/dist/*
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [ios-release, android-release]
+    if: github.ref_type == 'tag' || inputs.tag != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          ls -lh dist
+          TAG="${GITHUB_REF_NAME}"
+          if [ "${GITHUB_REF_TYPE}" != "tag" ]; then
+            TAG="${INPUT_TAG}"
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Spår $TAG" --generate-notes
+          fi

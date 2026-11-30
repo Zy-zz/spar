@@ -20,6 +20,9 @@ val hasReleaseSigning = !releaseStorePath.isNullOrBlank() &&
     !releaseKeyAlias.isNullOrBlank() &&
     !releaseKeyPassword.isNullOrBlank()
 
+val releaseVersionName = System.getenv("SPAR_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "0.1.0"
+val releaseVersionCode = System.getenv("SPAR_VERSION_CODE")?.toIntOrNull()?.coerceAtLeast(1) ?: 1
+
 android {
     namespace = "app.spar"
     compileSdk = 35
@@ -27,8 +30,8 @@ android {
         applicationId = "app.spar"
         minSdk = 28
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = releaseVersionCode
+        versionName = releaseVersionName
     }
     signingConfigs {
         if (hasReleaseSigning) {
