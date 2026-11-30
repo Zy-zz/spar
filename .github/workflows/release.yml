@@ -176,8 +176,8 @@ jobs:
           if [ "${GITHUB_REF_TYPE}" != "tag" ]; then
             TAG="${INPUT_TAG}"
           fi
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/* --clobber
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --clobber
           else
-            gh release create "$TAG" dist/* --target "$GITHUB_SHA" --title "Spår $TAG" --generate-notes
+            gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Spår $TAG" --generate-notes
           fi
